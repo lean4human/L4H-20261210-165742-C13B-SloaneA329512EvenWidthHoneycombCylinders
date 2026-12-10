@@ -1,0 +1,97 @@
+{
+  "clauses": [
+    {
+      "boundary_cases": "Negative and zero coordinates are allowed. Opposite labels keep every planar edge free of loops.",
+      "clause": "honeycomb-graph",
+      "conclusion": "The two orientations of Adj give the undirected honeycomb with exactly the three stated neighbors of each A vertex.",
+      "definitions": "Vertex uses Bool × ℤ × ℤ, with false for A and true for B. The edge equations give the three listed B neighbors.",
+      "dependencies": "The construction uses Mathlib SimpleGraph, and its fixed upstream counterparts appear at lines 86–98.",
+      "hypotheses": "The initial graph is the planar hexagonal grid from NAME, with unbounded integer coordinates in both directions.",
+      "nonvacuity": "The coordinate model contains A(0,0) and its three stated neighbors, so the graph has the required base vertex.",
+      "quantifiers": "Both coordinates of each vertex range independently over all integers, and the label ranges over A and B.",
+      "scope_and_credit": "OEIS A329512 NAME supplies the planar grid. The coordinate presentation comes from the TrureTuring formalization.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The bound includes n = 1 and the corresponding width of two hexagons. It excludes the width-zero case.",
+      "clause": "positive-width",
+      "conclusion": "The equality applies to every even-width cylinder in the named perpendicular-cut family.",
+      "definitions": "The row and seam parameter is n, and the associated strip width is 2n hexagons as stated in NAME.",
+      "dependencies": "The same natural number n appears in the quotient, shell counts and generating-function equality.",
+      "hypotheses": "FORMULA at HTML line 259 explicitly requires n ≥ 1. Every such n is allowed, including n of either parity.",
+      "nonvacuity": "The first row meets the hypothesis, and the source illustrates the next two positive values as well.",
+      "quantifiers": "The target requires the equality for every natural number n with 1 ≤ n, corresponding to all positive integers.",
+      "scope_and_credit": "Sloane’s FORMULA sets this range. The odd-width A329515 conjecture uses a separate seam and parameter range.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The zero shift gives reflexivity, the inverse uses −k, and composition adds powers. The construction also covers n = 1.",
+      "clause": "translation-quotient",
+      "conclusion": "The quotient graph joins classes precisely when adjacent representatives exist. Opposite labels keep the endpoints distinct.",
+      "definitions": "Shift adds nk to each coordinate and preserves the label. The setoid quotient takes all orbits and maps the planar graph to the quotient.",
+      "dependencies": "The construction uses Quotient.mk and SimpleGraph.map. Fixed upstream lines 188–213 give the matching definitions.",
+      "hypotheses": "NAME gives the perpendicular-cut strip of width 2n. COMMENTS specifies a length-4n path between the vertices identified at the seam.",
+      "nonvacuity": "The quotient contains the class of A(0,0) and an adjacent B class because the shift preserves both labels.",
+      "quantifiers": "Equivalence of two planar vertices is witnessed by some integer k, covering both directions of the seam translation.",
+      "scope_and_credit": "Sloane describes the width and seam geometrically. The fixed TrureTuring file supplies the diagonal coordinate model.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At m = 0 there is one vertex, the base class. The connected quotient gives genuine distances at every radius.",
+      "clause": "distance-shells",
+      "conclusion": "The coefficient is the exact shortest-path shell size, counted once per quotient vertex.",
+      "definitions": "Origin is the class of A(0,0), and c n m is the cardinality of the subtype at graph distance exactly m.",
+      "dependencies": "The definitions use Mathlib SimpleGraph.dist and Nat.card. Fixed upstream lines 215–219 define the same origin and count.",
+      "hypotheses": "The source illustration descriptions and the initial 1 of each example specify distances from the base vertex.",
+      "nonvacuity": "The upstream file establishes quotient reachability at lines 239–244 and finite shells at lines 477–485.",
+      "quantifiers": "For each positive n the series ranges over every natural radius m, beginning at zero.",
+      "scope_and_credit": "Sloane’s NAME and EXAMPLE specify the coordination sequence. TrureTuring gives its formal distance-shell definition.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 the exponent 2n−2 is zero and the inner numerator vanishes. The signed degree-two correction remains.",
+      "clause": "generating-function",
+      "conclusion": "After clearing both denominators the right side has the outer factor 1 − X and the positive 3X²(1 − X^(2n−2)) term, with both signed correction terms intact.",
+      "definitions": "PowerSeries.mk uses c n m cast to ℤ as the coefficient of degree m. Lean X represents the formal variable x.",
+      "dependencies": "The target imports Mathlib. Fixed upstream result at lines 648–651 has the same type after unfolding names.",
+      "hypotheses": "The quotient and shell definitions fix the left side. The constant coefficient of 1 − X is one, allowing cancellation.",
+      "nonvacuity": "The series is determined by the graph shells and has constant coefficient one as in the source examples.",
+      "quantifiers": "One generating-function equality is required at every n ≥ 1, with coefficients in all degrees m ≥ 0.",
+      "scope_and_credit": "Sloane states the conjecture in FORMULA and records MAGMA certification for rows 1–6. TrureTuring proves the full equality.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "The constant coefficient exists in every series, and the exponent 2n−2 reaches zero at n = 1.",
+      "clause": "formal-power-series",
+      "conclusion": "Multiplying by the unit (1 − X)² is reversible and gives the equality in the frozen target.",
+      "definitions": "PowerSeries.mk constructs an element of PowerSeries ℤ. The factor 1 − X has constant coefficient 1 and is a unit.",
+      "dependencies": "Mathlib PowerSeries supplies the series operations and the constant-series map C used by the fixed theorem.",
+      "hypotheses": "The source uses two denominators 1 − x, both of which admit formal inverses at x = 0.",
+      "nonvacuity": "A unit factor cancels for every admissible width, so the resulting equality retains every coefficient condition.",
+      "quantifiers": "At every allowed width the equation compares entire formal power series with integer coefficients.",
+      "scope_and_credit": "The rational expression is Sloane’s FORMULA. The integer-series equality preserves its expansion about x = 0.",
+      "verdict": "matches"
+    },
+    {
+      "boundary_cases": "At n = 1 the two coefficients n−2 and n−1 are −1 and zero. The source expression becomes (1+x)²/(1−x).",
+      "clause": "integer-coefficients",
+      "conclusion": "The source and target subtract the signed corrections at degrees 2n and 2n+1, with the same factors after clearing.",
+      "definitions": "The terms C ((n : ℤ)-2) and C ((n : ℤ)-1) cast n to ℤ before subtraction and embed the integers as constant series.",
+      "dependencies": "The integer casts and the constant-series map appear in Target.lean and at fixed upstream line 650.",
+      "hypotheses": "The exponents use natural-number arithmetic, and the width bound makes 2n−2 an ordinary nonnegative subtraction.",
+      "nonvacuity": "The width-2 example displays the signed degree-two term, which contributes to the checked boundary case.",
+      "quantifiers": "Both signed correction coefficients use the same universally quantified width parameter n.",
+      "scope_and_credit": "The two terms appear in Sloane’s conjectured FORMULA. The n = 1 check uses its first MAGMA-certified row.",
+      "verdict": "matches"
+    }
+  ],
+  "disposition": "supported",
+  "omitted_source_clauses": [],
+  "proposal_digest": "d773c215d646e11a0928264ec1c21a247b9d0be17543fc2ca5416b6b3d5fbd30",
+  "repository": "lean4human/L4H-20261210-165742-C13B-SloaneA329512EvenWidthHoneycombCylinders",
+  "reviewer_operation": "site-review-wRv18FL9SLguTu4zaqnLn15_DsTfG6tnKzhINkvPBsw",
+  "schema": "mathesis.paper-target-audit.v1",
+  "source_completeness_argument": "OEIS A329512 revision 40 NAME and COMMENTS specify the perpendicular-cut width and seam. FORMULA at archived HTML lines 257–263 states the general conjecture and identifies the six certified rows. The exact README and Target substrings cover planar adjacency, positive widths, the translation quotient, exact distance shells, the entire generating-function equality, the ambient series ring and signed coefficients. The illustrations and examples confirm the base-vertex convention. A329515, A329501 and A329504 concern separate cylinder families.",
+  "source_digest": "7ea2b1718b1cc412b856bce324c3d43dded48a830b445746b5be54f9e360bcd8",
+  "target_id": "proposition"
+}

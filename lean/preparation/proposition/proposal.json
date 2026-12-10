@@ -1,0 +1,111 @@
+{
+  "clauses": [
+    {
+      "excerpt": "Write the vertices of the planar honeycomb graph as $A(i,j)$ and $B(i,j)$ for $i,j\\in\\mathbb{Z}$. The neighbors of $A(i,j)$ are $B(i,j)$, $B(i-1,j)$ and $B(i,j-1)$.",
+      "id": "honeycomb-graph",
+      "lean_fragment": "abbrev SloaneA329512.Vertex := Bool × ℤ × ℤ\n\nprivate def SloaneA329512.edge (i j a b : ℤ) : Prop :=\n  (i = a ∧ j = b) ∨ (i = a + 1 ∧ j = b) ∨ (i = a ∧ j = b + 1)\n\n/-- The honeycomb graph, with the three specified neighbours of every A vertex. -/\ndef SloaneA329512.honeycombGraph : SimpleGraph SloaneA329512.Vertex where\n  Adj u v :=\n    (u.1 = false ∧ v.1 = true ∧ SloaneA329512.edge u.2.1 u.2.2 v.2.1 v.2.2) ∨\n    (v.1 = false ∧ u.1 = true ∧ SloaneA329512.edge v.2.1 v.2.2 u.2.1 u.2.2)\n  symm := ⟨fun _ _ h => h.symm⟩\n  loopless := ⟨by rintro ⟨b, i, j⟩ h; cases b <;> simp_all⟩",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $n\\ge 1$, form the cylinder graph by identifying vertices under all integer powers of the translation $(i,j)\\mapsto(i+n,j+n)$, preserving the labels $A$ and $B$.",
+      "id": "positive-width",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    (1 - X)^2 * (PowerSeries.mk fun m => (SloaneA329512.c n m : ℤ)) =",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $n\\ge 1$, form the cylinder graph by identifying vertices under all integer powers of the translation $(i,j)\\mapsto(i+n,j+n)$, preserving the labels $A$ and $B$. Two classes are adjacent if some representatives are adjacent. This is the cylinder obtained by rolling up a strip of width $2n$ hexagons cut perpendicular to the grid lines.",
+      "id": "translation-quotient",
+      "lean_fragment": "private def SloaneA329512.shift (n : ℕ) (k : ℤ) (v : SloaneA329512.Vertex) : SloaneA329512.Vertex :=\n  (v.1, v.2.1 + (n : ℤ)*k, v.2.2 + (n : ℤ)*k)\n\nprivate lemma SloaneA329512.shift_zero (n : ℕ) (v : SloaneA329512.Vertex) : SloaneA329512.shift n 0 v = v := by\n  rcases v with ⟨c, i, j⟩; simp [SloaneA329512.shift]\n\nprivate lemma SloaneA329512.shift_add (n : ℕ) (k l : ℤ) (v : SloaneA329512.Vertex) :\n    SloaneA329512.shift n l (SloaneA329512.shift n k v) = SloaneA329512.shift n (k+l) v := by\n  simp [SloaneA329512.shift, mul_add, add_assoc]\n\n/-- Two vertices are identified precisely by an integral power of the diagonal translation. -/\ndef SloaneA329512.translationSetoid (n : ℕ) : Setoid SloaneA329512.Vertex where\n  r u v := ∃ k : ℤ, SloaneA329512.shift n k u = v\n  iseqv := ⟨fun u => ⟨0, SloaneA329512.shift_zero n u⟩, by\n    rintro u v ⟨k, rfl⟩\n    refine ⟨-k, ?_⟩\n    rw [SloaneA329512.shift_add]; simpa using SloaneA329512.shift_zero n u, by\n    rintro u v w ⟨k, rfl⟩ ⟨l, rfl⟩\n    exact ⟨k+l, (SloaneA329512.shift_add n k l u).symm⟩⟩\n\n/-- The vertex quotient by translation through (n,n). -/\nabbrev SloaneA329512.Cylinder (n : ℕ) := Quotient (SloaneA329512.translationSetoid n)\n\n/-- The literal simple-graph quotient: an edge exists when adjacent representatives exist. -/\nnoncomputable def SloaneA329512.cylinderGraph (n : ℕ) : SimpleGraph (SloaneA329512.Cylinder n) :=\n  SloaneA329512.honeycombGraph.map (Quotient.mk (SloaneA329512.translationSetoid n))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "For each integer $m\\ge 0$, let $c_n(m)$ count the vertices at shortest-path distance exactly $m$ from the class of $A(0,0)$, including the base vertex at $m=0$.",
+      "id": "distance-shells",
+      "lean_fragment": "def SloaneA329512.origin (n : ℕ) : SloaneA329512.Cylinder n := Quotient.mk _ (false, 0, 0)\n\n/-- The cardinality of the set at genuine shortest-path distance m. -/\nnoncomputable def SloaneA329512.c (n m : ℕ) : ℕ := Nat.card {v : SloaneA329512.Cylinder n // (SloaneA329512.cylinderGraph n).dist (SloaneA329512.origin n) v = m}",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "Prove the following conjectured identity for the ordinary generating function of every row.\n\n$$G_n(x)=\\sum_{m\\ge 0}c_n(m)x^m=\\frac{1}{1-x}\\left(1+2x+\\frac{3x^2(1-x^{2n-2})}{1-x}-(n-2)x^{2n}-(n-1)x^{2n+1}\\right)$$.",
+      "id": "generating-function",
+      "lean_fragment": "def wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    (1 - X)^2 * (PowerSeries.mk fun m => (SloaneA329512.c n m : ℤ)) =\n      (1 - X) * (1 + 2*X - C ((n : ℤ)-2)*X^(2*n) - C ((n : ℤ)-1)*X^(2*n+1)) +\n        3*X^2*(1 - X^(2*n-2))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The identity is in the formal power series ring $\\mathbb{Z}[[x]]$. The factor $1-x$ is a unit, so Lean states the equivalent identity after multiplication by $(1-x)^2$.",
+      "id": "formal-power-series",
+      "lean_fragment": "  ∀ n : ℕ, 1 ≤ n →\n    (1 - X)^2 * (PowerSeries.mk fun m => (SloaneA329512.c n m : ℤ)) =\n      (1 - X) * (1 + 2*X - C ((n : ℤ)-2)*X^(2*n) - C ((n : ℤ)-1)*X^(2*n+1)) +\n        3*X^2*(1 - X^(2*n-2))",
+      "source": "README.md"
+    },
+    {
+      "excerpt": "The coefficient $n-2$ is computed in $\\mathbb{Z}$, including at $n=1$.",
+      "id": "integer-coefficients",
+      "lean_fragment": "    (1 - X)^2 * (PowerSeries.mk fun m => (SloaneA329512.c n m : ℤ)) =\n      (1 - X) * (1 + 2*X - C ((n : ℤ)-2)*X^(2*n) - C ((n : ℤ)-1)*X^(2*n+1)) +\n        3*X^2*(1 - X^(2*n-2))",
+      "source": "README.md"
+    }
+  ],
+  "environment": {
+    "lean_toolchain": "leanprover/lean4:v4.35.0",
+    "mathlib_revision": "56a005855ea17e0b0958f73ec801ae140b0a1679"
+  },
+  "kind": "open-question",
+  "producer_operation": "site-publication-0022c36ca200b4119a2040dab290ccf3f552b3ba",
+  "reading": {
+    "en": {
+      "contribution": "The frozen target specifies the quotient graph and its distance shells, then expresses the conjectured generating function as an equivalent equality over integer formal power series.",
+      "credit": "N. J. A. Sloane posed the general conjecture in OEIS A329512 and reported MAGMA certification for rows 1–6. The fixed TrureTuring declaration gives the complete formal proof.",
+      "motivation": "A coordination sequence gives the number of vertices at each exact distance from the base vertex. The row generating function describes every distance for every even-width honeycomb cylinder in the source family.",
+      "statement": "Write the vertices of the planar honeycomb graph as $A(i,j)$ and $B(i,j)$ for $i,j\\in\\mathbb{Z}$. The neighbors of $A(i,j)$ are $B(i,j)$, $B(i-1,j)$ and $B(i,j-1)$.\n\nFor each integer $n\\ge 1$, form the cylinder graph by identifying vertices under all integer powers of the translation $(i,j)\\mapsto(i+n,j+n)$, preserving the labels $A$ and $B$. Two classes are adjacent if some representatives are adjacent. This is the cylinder obtained by rolling up a strip of width $2n$ hexagons cut perpendicular to the grid lines. For each integer $m\\ge 0$, let $c_n(m)$ count the vertices at shortest-path distance exactly $m$ from the class of $A(0,0)$, including the base vertex at $m=0$.\n\nProve the following conjectured identity for the ordinary generating function of every row.\n\n$$G_n(x)=\\sum_{m\\ge 0}c_n(m)x^m=\\frac{1}{1-x}\\left(1+2x+\\frac{3x^2(1-x^{2n-2})}{1-x}-(n-2)x^{2n}-(n-1)x^{2n+1}\\right)$$.",
+      "title": "Sloane’s Generating-Function Conjecture for Even-Width Honeycomb Cylinders"
+    },
+    "zh": {
+      "contribution": "冻结目标明确规定圆柱图商和最短路距离层计数，并将猜想的生成函数写为整数形式幂级数环中的等价恒等式。",
+      "credit": "N. J. A. Sloane 在 OEIS A329512 中提出一般猜想，并记载前六行经 MAGMA 认证。固定版本的 TrureTuring 声明给出完整形式化证明。",
+      "motivation": "配位数列记录蜂窝图卷成圆柱后，到基点每个给定距离的顶点数。逐行生成函数同时描述所有正偶数宽度和所有距离。",
+      "statement": "把平面蜂窝图的顶点记为 $A(i,j)$ 和 $B(i,j)$，其中 $i,j\\in\\mathbb{Z}$。顶点 $A(i,j)$ 的三个邻点为 $B(i,j)$、$B(i-1,j)$ 和 $B(i,j-1)$。\n\n对每个整数 $n\\ge 1$，按平移 $(i,j)\\mapsto(i+n,j+n)$ 的所有整数次幂识别顶点，保留 $A$、$B$ 标签。两个等价类相邻，当且仅当它们有相邻的代表元。所得图对应于将沿垂直于网格线的方向切出的、宽为 $2n$ 个六边形的条带卷合而成的圆柱。对每个整数 $m\\ge 0$，记 $c_n(m)$ 为到 $A(0,0)$ 所在等价类的最短路距离恰为 $m$ 的顶点数，其中 $m=0$ 时计入基点。\n\n证明关于每一行普通生成函数的如下猜想。\n\n$$G_n(x)=\\sum_{m\\ge 0}c_n(m)x^m=\\frac{1}{1-x}\\left(1+2x+\\frac{3x^2(1-x^{2n-2})}{1-x}-(n-2)x^{2n}-(n-1)x^{2n+1}\\right)$$。",
+      "title": "斯隆的偶数宽度蜂窝圆柱生成函数猜想"
+    }
+  },
+  "repository": "lean4human/L4H-20261210-165742-C13B-SloaneA329512EvenWidthHoneycombCylinders",
+  "review_scope": {
+    "boundary_cases": "At n = 1 the signed correction uses n−2 = −1 and the exponent 2n−2 is zero. At m = 0 the base vertex contributes the constant coefficient one.",
+    "correspondence": {
+      "conclusion": "The row generating function equals Sloane’s expression. Multiplication by the unit (1 − X)² yields the frozen Lean equation.",
+      "correspondence": "The coordinate graph, quotient, origin, shell count and equality match the fixed TrureTuring declaration after unfolding the local definitions.",
+      "definitions": "The frozen model uses two labeled integer lattices, an orbit quotient by the diagonal translation, the class of A(0,0), and cardinalities at each exact graph distance.",
+      "hypotheses": "The width parameter is a positive integer. Shell radii are natural numbers beginning at zero. Correction coefficients use signed integer arithmetic.",
+      "reviewer": "site-review-wRv18FL9SLguTu4zaqnLn15_DsTfG6tnKzhINkvPBsw",
+      "scope": "The target covers even widths with perpendicular cuts. A329515 concerns odd widths, and A329501 and A329504 concern square-grid cylinders.",
+      "source_statement": "The source is OEIS A329512 revision 40. NAME and COMMENTS describe the perpendicular-cut cylinder family. FORMULA gives the conjectured row generating function for each n ≥ 1."
+    },
+    "dependencies": "The target imports Mathlib for graphs, quotients, cardinality and power series. The proof file cites the theorem at the fixed TrureTuring revision.",
+    "domains": "The graph vertices use Bool × ℤ × ℤ. Translation powers are integers, width and shell indices are natural numbers, and the coefficients lie in ℤ.",
+    "nonvacuity": "Positive widths include n = 1, 2 and 3. The connected quotient has finite shells and the zero shell contains the base vertex.",
+    "preparer": "site-publication-0022c36ca200b4119a2040dab290ccf3f552b3ba",
+    "reviewer": "site-review-wRv18FL9SLguTu4zaqnLn15_DsTfG6tnKzhINkvPBsw",
+    "source_sha256": "7ea2b1718b1cc412b856bce324c3d43dded48a830b445746b5be54f9e360bcd8",
+    "target_digest": "d9615563c1abab8313d3595711460512f302303a4f8ae769b950659931d95d30"
+  },
+  "schema": "mathesis.paper-target-proposal.v1",
+  "source": {
+    "authors": [
+      "N. J. A. Sloane"
+    ],
+    "locator": "A329512, revision 40, FORMULA, the conjectured expression for every row with positive width parameter. NAME and COMMENTS specify the honeycomb strip and seam.",
+    "path": "README.md",
+    "prior_credit": "Sloane’s entry reports MAGMA certification for rows 1 through 6. The referenced Trureturing declaration proves the identity for every positive width parameter.",
+    "revision": "0022c36ca200b4119a2040dab290ccf3f552b3ba",
+    "sha256": "7ea2b1718b1cc412b856bce324c3d43dded48a830b445746b5be54f9e360bcd8"
+  },
+  "source_digest": "7ea2b1718b1cc412b856bce324c3d43dded48a830b445746b5be54f9e360bcd8",
+  "sources": {
+    "README.md": {
+      "sha256": "7ea2b1718b1cc412b856bce324c3d43dded48a830b445746b5be54f9e360bcd8"
+    }
+  },
+  "target": {
+    "lean": "import Mathlib\n\nopen PowerSeries\n\n/-- False denotes A and true denotes B; the two remaining coordinates are integers. -/\nabbrev SloaneA329512.Vertex := Bool × ℤ × ℤ\n\nprivate def SloaneA329512.edge (i j a b : ℤ) : Prop :=\n  (i = a ∧ j = b) ∨ (i = a + 1 ∧ j = b) ∨ (i = a ∧ j = b + 1)\n\n/-- The honeycomb graph, with the three specified neighbours of every A vertex. -/\ndef SloaneA329512.honeycombGraph : SimpleGraph SloaneA329512.Vertex where\n  Adj u v :=\n    (u.1 = false ∧ v.1 = true ∧ SloaneA329512.edge u.2.1 u.2.2 v.2.1 v.2.2) ∨\n    (v.1 = false ∧ u.1 = true ∧ SloaneA329512.edge v.2.1 v.2.2 u.2.1 u.2.2)\n  symm := ⟨fun _ _ h => h.symm⟩\n  loopless := ⟨by rintro ⟨b, i, j⟩ h; cases b <;> simp_all⟩\n\nprivate def SloaneA329512.shift (n : ℕ) (k : ℤ) (v : SloaneA329512.Vertex) : SloaneA329512.Vertex :=\n  (v.1, v.2.1 + (n : ℤ)*k, v.2.2 + (n : ℤ)*k)\n\nprivate lemma SloaneA329512.shift_zero (n : ℕ) (v : SloaneA329512.Vertex) : SloaneA329512.shift n 0 v = v := by\n  rcases v with ⟨c, i, j⟩; simp [SloaneA329512.shift]\n\nprivate lemma SloaneA329512.shift_add (n : ℕ) (k l : ℤ) (v : SloaneA329512.Vertex) :\n    SloaneA329512.shift n l (SloaneA329512.shift n k v) = SloaneA329512.shift n (k+l) v := by\n  simp [SloaneA329512.shift, mul_add, add_assoc]\n\n/-- Two vertices are identified precisely by an integral power of the diagonal translation. -/\ndef SloaneA329512.translationSetoid (n : ℕ) : Setoid SloaneA329512.Vertex where\n  r u v := ∃ k : ℤ, SloaneA329512.shift n k u = v\n  iseqv := ⟨fun u => ⟨0, SloaneA329512.shift_zero n u⟩, by\n    rintro u v ⟨k, rfl⟩\n    refine ⟨-k, ?_⟩\n    rw [SloaneA329512.shift_add]; simpa using SloaneA329512.shift_zero n u, by\n    rintro u v w ⟨k, rfl⟩ ⟨l, rfl⟩\n    exact ⟨k+l, (SloaneA329512.shift_add n k l u).symm⟩⟩\n\n/-- The vertex quotient by translation through (n,n). -/\nabbrev SloaneA329512.Cylinder (n : ℕ) := Quotient (SloaneA329512.translationSetoid n)\n\n/-- The literal simple-graph quotient: an edge exists when adjacent representatives exist. -/\nnoncomputable def SloaneA329512.cylinderGraph (n : ℕ) : SimpleGraph (SloaneA329512.Cylinder n) :=\n  SloaneA329512.honeycombGraph.map (Quotient.mk (SloaneA329512.translationSetoid n))\n\n/-- The specified center of the cylinder. -/\ndef SloaneA329512.origin (n : ℕ) : SloaneA329512.Cylinder n := Quotient.mk _ (false, 0, 0)\n\n/-- The cardinality of the set at genuine shortest-path distance m. -/\nnoncomputable def SloaneA329512.c (n m : ℕ) : ℕ := Nat.card {v : SloaneA329512.Cylinder n // (SloaneA329512.cylinderGraph n).dist (SloaneA329512.origin n) v = m}\n\n/-- The generating function for every positive width parameter, with denominators cleared. -/\ndef wishpool_target_prop : Prop :=\n  ∀ n : ℕ, 1 ≤ n →\n    (1 - X)^2 * (PowerSeries.mk fun m => (SloaneA329512.c n m : ℤ)) =\n      (1 - X) * (1 + 2*X - C ((n : ℤ)-2)*X^(2*n) - C ((n : ℤ)-1)*X^(2*n+1)) +\n        3*X^2*(1 - X^(2*n-2))\n",
+    "state": "preparing",
+    "target_digest": "d9615563c1abab8313d3595711460512f302303a4f8ae769b950659931d95d30"
+  },
+  "target_id": "proposition"
+}
