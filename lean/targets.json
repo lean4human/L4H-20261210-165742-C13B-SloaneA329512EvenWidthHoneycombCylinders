@@ -24,6 +24,30 @@
           "value": "该公式确定了每个偶数宽度圆柱上与基点相距任意给定距离的顶点数。距离为 $2n$ 时过渡项为 $5n-1$，距离更大时恒为 $4n$。"
         }
       },
+      "review": {
+        "boundary_cases": "At n = 1 the signed correction uses n−2 = −1 and the exponent 2n−2 is zero. At m = 0 the base vertex contributes the constant coefficient one.",
+        "correspondence": {
+          "conclusion": "The row generating function equals Sloane’s expression. Multiplication by the unit (1 − X)² yields the frozen Lean equation.",
+          "correspondence": "The coordinate graph, quotient, origin, shell count and equality match the fixed TrureTuring declaration after unfolding the local definitions.",
+          "definitions": "The frozen model uses two labeled integer lattices, an orbit quotient by the diagonal translation, the class of A(0,0), and cardinalities at each exact graph distance.",
+          "hypotheses": "The width parameter is a positive integer. Shell radii are natural numbers beginning at zero. Correction coefficients use signed integer arithmetic.",
+          "reviewer": "site-review-wRv18FL9SLguTu4zaqnLn15_DsTfG6tnKzhINkvPBsw",
+          "scope": "The target covers even widths with perpendicular cuts. A329515 concerns odd widths, and A329501 and A329504 concern square-grid cylinders.",
+          "source_statement": "The source is OEIS A329512 revision 40. NAME and COMMENTS describe the perpendicular-cut cylinder family. FORMULA gives the conjectured row generating function for each n ≥ 1."
+        },
+        "dependencies": "The target imports Mathlib for graphs, quotients, cardinality and power series. The proof file cites the theorem at the fixed TrureTuring revision.",
+        "domains": "The graph vertices use Bool × ℤ × ℤ. Translation powers are integers, width and shell indices are natural numbers, and the coefficients lie in ℤ.",
+        "evidence": {
+          "audit_sha256": "23c2f2cd71e16a3000f1a5c930fb3fb8d6523e9ba8a0cabb66fd2ea74b2592f2",
+          "owner_pull_request": 1,
+          "proposal_sha256": "d773c215d646e11a0928264ec1c21a247b9d0be17543fc2ca5416b6b3d5fbd30"
+        },
+        "nonvacuity": "Positive widths include n = 1, 2 and 3. The connected quotient has finite shells and the zero shell contains the base vertex.",
+        "preparer": "site-publication-0022c36ca200b4119a2040dab290ccf3f552b3ba",
+        "reviewer": "site-review-wRv18FL9SLguTu4zaqnLn15_DsTfG6tnKzhINkvPBsw",
+        "source_sha256": "7ea2b1718b1cc412b856bce324c3d43dded48a830b445746b5be54f9e360bcd8",
+        "target_digest": "d9615563c1abab8313d3595711460512f302303a4f8ae769b950659931d95d30"
+      },
       "source": {
         "authors": [
           "N. J. A. Sloane"
@@ -34,7 +58,7 @@
         "revision": "0022c36ca200b4119a2040dab290ccf3f552b3ba",
         "sha256": "7ea2b1718b1cc412b856bce324c3d43dded48a830b445746b5be54f9e360bcd8"
       },
-      "state": "preparing",
+      "state": "ready",
       "target_digest": "d9615563c1abab8313d3595711460512f302303a4f8ae769b950659931d95d30"
     }
   }
